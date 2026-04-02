@@ -1,0 +1,1352 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RADAR — Agro & Automotivo</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:       #F7F5F0;
+  --surface:  #FFFFFF;
+  --border:   #E8E4DC;
+  --text:     #1A1815;
+  --muted:    #8A8580;
+  --agro:     #2D6A2D;
+  --agro-l:   #EAF3EA;
+  --agro-m:   #4A9B4A;
+  --auto:     #1A3A6B;
+  --auto-l:   #EAF0FA;
+  --auto-m:   #2E5FAA;
+  --accent:   #C8922A;
+  --accent-l: #FDF3E3;
+  --red:      #C0392B;
+  --red-l:    #FDECEA;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── TOPBAR ── */
+#topbar {
+  background: var(--text);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  padding: 0 24px;
+  height: 56px;
+  gap: 16px;
+  flex-shrink: 0;
+  border-bottom: 3px solid var(--accent);
+}
+
+.logo {
+  font-family: 'Syne', sans-serif;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: 5px;
+  color: #fff;
+  white-space: nowrap;
+}
+.logo span { color: var(--accent); }
+
+.logo-sub {
+  font-size: 9px;
+  font-weight: 400;
+  letter-spacing: 3px;
+  color: #8A8580;
+  text-transform: uppercase;
+  border-left: 1px solid #333;
+  padding-left: 14px;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+#ticker-wrap {
+  flex: 1;
+  overflow: hidden;
+  border-left: 1px solid #333;
+  padding-left: 16px;
+  font-size: 10px;
+  color: #8A8580;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+#ticker-inner { display: inline-block; white-space: nowrap; animation: tick 80s linear infinite; }
+@keyframes tick { from { transform: translateX(100%); } to { transform: translateX(-100%); } }
+
+.top-r {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+#liveclock {
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+  color: var(--accent);
+  letter-spacing: 2px;
+}
+.topbtn {
+  padding: 5px 13px;
+  border: 1px solid #333;
+  background: transparent;
+  color: #aaa;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: all .2s;
+  font-family: 'DM Sans', sans-serif;
+}
+.topbtn:hover { border-color: var(--accent); color: var(--accent); }
+
+/* ── LAYOUT ── */
+#wrap { display: flex; flex: 1; overflow: hidden; min-height: 0; }
+
+/* ── SIDEBAR ── */
+#sidebar {
+  width: 200px;
+  flex-shrink: 0;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  padding: 16px 0;
+}
+.sid-section { margin-bottom: 24px; }
+.sid-label {
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding: 0 16px 8px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 4px;
+}
+.scat {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 16px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+  transition: all .15s;
+  border-left: 3px solid transparent;
+}
+.scat:hover { background: var(--bg); color: var(--text); }
+.scat.on.agro { border-color: var(--agro); background: var(--agro-l); color: var(--agro); }
+.scat.on.auto { border-color: var(--auto); background: var(--auto-l); color: var(--auto); }
+.scat.on.all  { border-color: var(--accent); background: var(--accent-l); color: var(--accent); }
+.scat-ico { font-size: 14px; flex-shrink: 0; }
+.scat-lbl { flex: 1; }
+.scat-cnt {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  background: var(--bg);
+  padding: 1px 5px;
+  border-radius: 10px;
+}
+
+/* ── CENTER ── */
+#center { flex: 1; display: flex; flex-direction: column; overflow: hidden; min-width: 0; }
+
+/* ── INDICATORS BAR ── */
+#indicators {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 12px 20px;
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  flex-shrink: 0;
+  scrollbar-width: none;
+}
+#indicators::-webkit-scrollbar { display: none; }
+.ind-card {
+  flex-shrink: 0;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 8px 14px;
+  min-width: 110px;
+}
+.ind-name { font-size: 9px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); }
+.ind-val  { font-family: 'DM Mono', monospace; font-size: 17px; font-weight: 500; margin: 2px 0 1px; }
+.ind-sub  { font-size: 9px; color: var(--muted); }
+.ind-up   { color: var(--agro); }
+.ind-dn   { color: var(--red); }
+.ind-neu  { color: var(--accent); }
+.ind-div  { width: 1px; background: var(--border); flex-shrink: 0; align-self: stretch; margin: 0 4px; }
+
+/* ── TOOLBAR ── */
+#toolbar {
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  padding: 8px 20px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+#search {
+  flex: 1;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-size: 12px;
+  font-family: 'DM Sans', sans-serif;
+  outline: none;
+  color: var(--text);
+  max-width: 320px;
+}
+#search:focus { border-color: var(--accent); }
+.tbtn {
+  padding: 5px 12px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .5px;
+  cursor: pointer;
+  transition: all .15s;
+  font-family: 'DM Sans', sans-serif;
+  white-space: nowrap;
+}
+.tbtn:hover { border-color: var(--text); color: var(--text); }
+.tbtn.on-agro { background: var(--agro); border-color: var(--agro); color: #fff; }
+.tbtn.on-auto { background: var(--auto); border-color: var(--auto); color: #fff; }
+.tbtn.on-acc  { background: var(--accent); border-color: var(--accent); color: #fff; }
+#icount { font-size: 11px; color: var(--muted); margin-left: auto; white-space: nowrap; font-family: 'DM Mono', monospace; }
+
+/* ── FEED ── */
+#feed {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px 20px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 12px;
+  align-content: start;
+}
+#feed::-webkit-scrollbar { width: 4px; }
+#feed::-webkit-scrollbar-thumb { background: var(--border); }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  padding: 14px 16px;
+  cursor: pointer;
+  transition: all .2s;
+  position: relative;
+  overflow: hidden;
+}
+.card::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 3px;
+}
+.card.agro::before { background: var(--agro); }
+.card.auto::before { background: var(--auto); }
+.card.misto::before { background: var(--accent); }
+
+.card:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 16px rgba(0,0,0,.08);
+  border-color: #ccc;
+}
+
+.card-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+.tag {
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: 2px;
+}
+.tag-agro { background: var(--agro-l); color: var(--agro); }
+.tag-auto { background: var(--auto-l); color: var(--auto); }
+.tag-misto { background: var(--accent-l); color: var(--accent); }
+.tag-sub {
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  background: var(--bg);
+  color: var(--muted);
+  border-radius: 2px;
+}
+
+.card-src { font-size: 10px; color: var(--muted); margin-left: auto; }
+.card-title { font-family: 'DM Sans', sans-serif; font-size: 15px; line-height: 1.4; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+.card-desc { font-size: 11px; color: var(--muted); line-height: 1.6; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.card-time { font-size: 9px; color: #bbb; margin-top: 8px; font-family: 'DM Mono', monospace; }
+
+/* ── SKELETON ── */
+.skel { background: var(--surface); border: 1px solid var(--border); border-radius: 2px; padding: 14px 16px; }
+.skel-line { height: 10px; background: var(--bg); border-radius: 2px; margin-bottom: 8px; animation: shimmer 1.5s infinite; }
+@keyframes shimmer { 0%,100%{opacity:.5} 50%{opacity:1} }
+
+/* ── RIGHT PANEL ── */
+#panel {
+  width: 260px;
+  flex-shrink: 0;
+  background: var(--surface);
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+.panel-section { border-bottom: 1px solid var(--border); }
+.panel-hd {
+  padding: 12px 16px;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.panel-hd-dot { width: 6px; height: 6px; border-radius: 50%; }
+.dot-agro { background: var(--agro); }
+.dot-auto { background: var(--auto); }
+.dot-acc  { background: var(--accent); }
+
+.src-row {
+  display: flex;
+  align-items: center;
+  padding: 6px 16px;
+  gap: 8px;
+  font-size: 11px;
+  cursor: pointer;
+  transition: background .15s;
+  border-left: 3px solid transparent;
+}
+.src-row:hover { background: var(--bg); }
+.src-row.src-active { background: var(--accent-l); border-left-color: var(--accent); }
+.src-row.src-active .src-name { color: var(--accent); font-weight: 600; }
+.src-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+.src-name { flex: 1; color: var(--text); }
+.src-cnt {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: var(--muted);
+  background: var(--bg);
+  padding: 1px 6px;
+  border-radius: 10px;
+}
+.src-ok { background: var(--agro-m); }
+.src-err { background: var(--red); }
+.src-loading { background: var(--accent); animation: pulse .8s infinite; }
+@keyframes pulse { 0%,100%{opacity:.4} 50%{opacity:1} }
+
+.stat-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 7px 16px;
+  font-size: 11px;
+}
+.stat-lbl { color: var(--muted); }
+.stat-val { font-family: 'DM Mono', monospace; font-weight: 500; }
+
+/* ── NOTICE ── */
+#notice {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--text);
+  color: #fff;
+  padding: 8px 20px;
+  font-size: 11px;
+  z-index: 500;
+  display: none;
+  border-bottom: 2px solid var(--accent);
+  white-space: nowrap;
+}
+
+/* ── EMPTY ── */
+.empty { grid-column: 1/-1; text-align: center; padding: 60px 20px; color: var(--muted); }
+.empty-ico { font-size: 40px; margin-bottom: 12px; }
+.empty-txt { font-size: 13px; }
+
+/* ── CÂMBIO BADGE ── */
+.ind-live-badge {
+  display: inline-block;
+  font-size: 7px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  background: var(--agro-l);
+  color: var(--agro);
+  padding: 1px 4px;
+  border-radius: 2px;
+  vertical-align: middle;
+  margin-left: 2px;
+}
+
+/* ── MOBILE ── */
+@media(max-width:900px){
+  #sidebar{display:none}
+  #panel{display:none}
+  #indicators{padding:8px 12px}
+  #feed{padding:10px 12px}
+}
+@media(max-width:560px){
+  #ticker-wrap{display:none}
+  .logo-sub{display:none}
+  .topbtn{padding:5px 8px;font-size:9px}
+  #feed{grid-template-columns:1fr}
+}
+/* ── SETTINGS MODAL ── */
+#settings-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.55);
+  z-index: 1000;
+  align-items: center;
+  justify-content: center;
+}
+#settings-overlay.open { display: flex; }
+#settings-modal {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  width: 520px;
+  max-width: 94vw;
+  max-height: 80vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 24px 64px rgba(0,0,0,.4);
+}
+#settings-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+}
+#settings-title {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  color: var(--text);
+}
+#settings-close {
+  background: none;
+  border: none;
+  color: var(--muted);
+  font-size: 16px;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+#settings-close:hover { background: var(--border); color: var(--text); }
+#settings-body {
+  overflow-y: auto;
+  padding: 16px 20px;
+  flex: 1;
+}
+.settings-section-label {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: var(--muted);
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+.settings-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--border);
+}
+.settings-row:last-child { border-bottom: none; }
+.settings-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.settings-name {
+  flex: 1;
+  font-size: 12px;
+  color: var(--text);
+}
+.settings-url {
+  font-size: 9px;
+  color: var(--muted);
+  font-family: 'DM Mono', monospace;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 160px;
+}
+/* toggle switch */
+.toggle { position: relative; width: 36px; height: 20px; flex-shrink: 0; }
+.toggle input { opacity: 0; width: 0; height: 0; }
+.toggle-slider {
+  position: absolute; inset: 0;
+  background: var(--border);
+  border-radius: 20px;
+  cursor: pointer;
+  transition: .2s;
+}
+.toggle-slider:before {
+  content: '';
+  position: absolute;
+  width: 14px; height: 14px;
+  left: 3px; top: 3px;
+  background: white;
+  border-radius: 50%;
+  transition: .2s;
+}
+.toggle input:checked + .toggle-slider { background: var(--agro); }
+.toggle input:checked + .toggle-slider:before { transform: translateX(16px); }
+[data-sector="auto"] .toggle input:checked + .toggle-slider { background: var(--auto); }
+#settings-footer {
+  display: flex;
+  gap: 8px;
+  padding: 14px 20px;
+  border-top: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+.settings-action {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 11px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: .15s;
+}
+.settings-action:hover { border-color: var(--accent); color: var(--text); }
+.settings-apply {
+  margin-left: auto;
+  background: var(--agro);
+  border-color: var(--agro);
+  color: white;
+  font-weight: 600;
+}
+.settings-apply:hover { opacity: .85; color: white; }
+</style>
+</head>
+<body>
+
+<div id="topbar">
+  <div class="logo">RADAR <span>DA</span> FÁTIMA</div>
+  <div class="logo-sub">Agro & Automotivo<br>Monitor Setorial</div>
+  <div id="ticker-wrap"><span id="ticker-inner">Carregando…</span></div>
+  <div class="top-r">
+    <span id="liveclock">--:--:--</span>
+    <button class="topbtn" onclick="loadAll()">↻ Atualizar</button>
+    <button class="topbtn" onclick="openSettings()">⚙ Fontes</button>
+  </div>
+</div>
+
+<div id="wrap">
+
+  <!-- SIDEBAR -->
+  <nav id="sidebar">
+    <div class="sid-section">
+      <div class="sid-label">Setor</div>
+      <div class="scat on all" data-cat="all" onclick="setCat('all')">
+        <span class="scat-ico">◈</span>
+        <span class="scat-lbl">Todos</span>
+        <span class="scat-cnt" id="cnt-all">0</span>
+      </div>
+      <div class="scat agro" data-cat="agro" onclick="setCat('agro')">
+        <span class="scat-ico">🌿</span>
+        <span class="scat-lbl">Agronegócio</span>
+        <span class="scat-cnt" id="cnt-agro">0</span>
+      </div>
+      <div class="scat auto" data-cat="auto" onclick="setCat('auto')">
+        <span class="scat-ico">🚗</span>
+        <span class="scat-lbl">Automotivo</span>
+        <span class="scat-cnt" id="cnt-auto">0</span>
+      </div>
+    </div>
+
+    <div class="sid-section">
+      <div class="sid-label">Agro — Segmento</div>
+      <div class="scat agro" data-sub="graos" onclick="setSub('graos')">
+        <span class="scat-ico">🌾</span><span class="scat-lbl">Grãos</span>
+        <span class="scat-cnt" id="cnt-graos">0</span>
+      </div>
+      <div class="scat agro" data-sub="pecuaria" onclick="setSub('pecuaria')">
+        <span class="scat-ico">🐄</span><span class="scat-lbl">Pecuária</span>
+        <span class="scat-cnt" id="cnt-pecuaria">0</span>
+      </div>
+      <div class="scat agro" data-sub="cafe-cana" onclick="setSub('cafe-cana')">
+        <span class="scat-ico">☕</span><span class="scat-lbl">Café / Cana</span>
+        <span class="scat-cnt" id="cnt-cafe-cana">0</span>
+      </div>
+      <div class="scat agro" data-sub="mercado-agro" onclick="setSub('mercado-agro')">
+        <span class="scat-ico">📊</span><span class="scat-lbl">Mercado Agro</span>
+        <span class="scat-cnt" id="cnt-mercado-agro">0</span>
+      </div>
+    </div>
+
+    <div class="sid-section">
+      <div class="sid-label">Auto — Segmento</div>
+      <div class="scat auto" data-sub="passeio" onclick="setSub('passeio')">
+        <span class="scat-ico">🚘</span><span class="scat-lbl">Passeio</span>
+        <span class="scat-cnt" id="cnt-passeio">0</span>
+      </div>
+      <div class="scat auto" data-sub="caminhoes" onclick="setSub('caminhoes')">
+        <span class="scat-ico">🚛</span><span class="scat-lbl">Caminhões</span>
+        <span class="scat-cnt" id="cnt-caminhoes">0</span>
+      </div>
+      <div class="scat auto" data-sub="mercado-auto" onclick="setSub('mercado-auto')">
+        <span class="scat-ico">📈</span><span class="scat-lbl">Mercado Auto</span>
+        <span class="scat-cnt" id="cnt-mercado-auto">0</span>
+      </div>
+    </div>
+  </nav>
+
+  <!-- CENTER -->
+  <div id="center">
+
+    <!-- INDICATORS -->
+    <div id="indicators">
+      <div class="ind-card">
+        <div class="ind-name">Soja CBOT</div>
+        <div class="ind-val ind-neu" id="ind-soja">--</div>
+        <div class="ind-sub">¢/bushel</div>
+      </div>
+      <div class="ind-card">
+        <div class="ind-name">Milho CBOT</div>
+        <div class="ind-val ind-neu" id="ind-milho">--</div>
+        <div class="ind-sub">¢/bushel</div>
+      </div>
+      <div class="ind-card">
+        <div class="ind-name">Boi Gordo B3</div>
+        <div class="ind-val ind-neu" id="ind-boi">--</div>
+        <div class="ind-sub">R$/@ B3</div>
+      </div>
+      <div class="ind-card">
+        <div class="ind-name">Café Arábica</div>
+        <div class="ind-val ind-neu" id="ind-cafe">--</div>
+        <div class="ind-sub">¢/lb ICE</div>
+      </div>
+      <div class="ind-div"></div>
+      <div class="ind-card" id="card-dolar">
+        <div class="ind-name">Dólar / BRL <span id="dolar-live-badge"></span></div>
+        <div class="ind-val ind-neu" id="ind-dolar">…</div>
+        <div class="ind-sub" id="sub-dolar">buscando…</div>
+      </div>
+      <div class="ind-card" id="card-euro">
+        <div class="ind-name">Euro / BRL <span id="euro-live-badge"></span></div>
+        <div class="ind-val ind-neu" id="ind-euro">…</div>
+        <div class="ind-sub" id="sub-euro">buscando…</div>
+      </div>
+      <div class="ind-card">
+        <div class="ind-name">Óleo Diesel</div>
+        <div class="ind-val ind-neu" id="ind-diesel">--</div>
+        <div class="ind-sub">R$/litro ref.</div>
+      </div>
+    </div>
+
+    <!-- TOOLBAR -->
+    <div id="toolbar">
+      <input id="search" type="text" placeholder="Buscar notícias…" oninput="applyFilters()">
+      <button class="tbtn on-acc" id="btn-all" onclick="setCat('all')">Todos</button>
+      <button class="tbtn" id="btn-agro" onclick="setCat('agro')">🌿 Agro</button>
+      <button class="tbtn" id="btn-auto" onclick="setCat('auto')">🚗 Auto</button>
+      <span id="icount">0 itens</span>
+    </div>
+
+    <!-- FEED -->
+    <div id="feed"></div>
+  </div>
+
+  <!-- RIGHT PANEL -->
+  <aside id="panel">
+
+    <div class="panel-section">
+      <div class="panel-hd"><div class="panel-hd-dot dot-agro"></div>Fontes Agro</div>
+      <div id="src-agro"></div>
+    </div>
+
+    <div class="panel-section">
+      <div class="panel-hd"><div class="panel-hd-dot dot-auto"></div>Fontes Automotivo</div>
+      <div id="src-auto"></div>
+    </div>
+
+    <div class="panel-section">
+      <div class="panel-hd"><div class="panel-hd-dot dot-acc"></div>Resumo</div>
+      <div class="stat-row"><span class="stat-lbl">Total carregado</span><span class="stat-val" id="stat-total">0</span></div>
+      <div class="stat-row"><span class="stat-lbl">Agronegócio</span><span class="stat-val" id="stat-agro">0</span></div>
+      <div class="stat-row"><span class="stat-lbl">Automotivo</span><span class="stat-val" id="stat-auto">0</span></div>
+      <div class="stat-row"><span class="stat-lbl">Câmbio atualizado</span><span class="stat-val" id="stat-cambio">--</span></div>
+      <div class="stat-row"><span class="stat-lbl">Notícias atualizadas</span><span class="stat-val" id="stat-time">--</span></div>
+    </div>
+
+  </aside>
+</div>
+
+<!-- SETTINGS MODAL -->
+<div id="settings-overlay" onclick="if(event.target===this)closeSettings()">
+  <div id="settings-modal">
+    <div id="settings-header">
+      <span id="settings-title">⚙ Configuração de Fontes</span>
+      <button id="settings-close" onclick="closeSettings()">✕</button>
+    </div>
+    <div id="settings-body">
+      <div class="settings-section-label">🌿 AGRO</div>
+      <div id="settings-agro"></div>
+      <div class="settings-section-label" style="margin-top:16px">🚗 AUTOMOTIVO</div>
+      <div id="settings-auto"></div>
+    </div>
+    <div id="settings-footer">
+      <button class="settings-action" onclick="settingsSelectAll(true)">Ativar todas</button>
+      <button class="settings-action" onclick="settingsSelectAll(false)">Desativar todas</button>
+      <button class="settings-action settings-apply" onclick="applySettings()">↻ Aplicar e recarregar</button>
+    </div>
+  </div>
+</div>
+
+<div id="notice"></div>
+
+<script>
+// ────────────────────────────────────────────
+// CONFIGURAÇÃO DE FONTES
+// ────────────────────────────────────────────
+async function pFetch(url) {
+  // Proxy serverless do Netlify — sem rate limit, sem CORS
+  const proxy = '/.netlify/functions/proxy?url=' + encodeURIComponent(url);
+  const res = await fetch(proxy, { signal: AbortSignal.timeout(12000) });
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  const txt = await res.text();
+  if (txt.length < 100) throw new Error('empty');
+  return txt;
+}
+
+// Google News RSS
+const GN = q => `https://news.google.com/rss/search?q=${encodeURIComponent(q)}&hl=pt-BR&gl=BR&ceid=BR:pt-419`;
+
+const SOURCES = [
+  // ── AGRO — feeds diretos ──
+  {id:'canalrural',  name:'Canal Rural',        sector:'agro', color:'#2D6A2D', url:'https://www.canalrural.com.br/feed/',           enabled:true},
+  {id:'beefpoint',   name:'Beefpoint',          sector:'agro', color:'#8B4513', url:'https://www.beefpoint.com.br/feed/',            enabled:true},
+  {id:'cottonbr',    name:'Cotton Brazil',      sector:'agro', color:'#8B6914', url:'https://cottonbrazil.com/feed/',                enabled:true},
+  {id:'ruralbr',     name:'Rural BR',           sector:'agro', color:'#4A9B4A', url:'https://www.ruralbr.com.br/feed/',              enabled:true},
+  {id:'epagri',      name:'Epagri SC',          sector:'agro', color:'#2D6A2D', url:'https://blog.epagri.sc.gov.br/index.php/feed/', enabled:true},
+  {id:'jacto',       name:'Blog Jacto',         sector:'agro', color:'#C8922A', url:'https://blog.jacto.com.br/feed/',               enabled:true},
+  {id:'verde',       name:'Verde AgriTech',     sector:'agro', color:'#2D8A2D', url:'https://blog.verde.ag/pt/feed/',                enabled:true},
+  {id:'brazfarm',    name:'Farmers CNA',        sector:'agro', color:'#C8922A', url:'https://brazilianfarmers.com/feed/',            enabled:true},
+  // ── AGRO — Google News ──
+  {id:'agroespresso',name:'Agro Espresso',      sector:'agro', color:'#6B3A2D', url:GN('"Agro Espresso" agronegócio'),              enabled:true},
+  {id:'gn_soja',     name:'GNews · Soja',       sector:'agro', color:'#2D6A2D', url:GN('soja mercado brasil'),                      enabled:true},
+  {id:'gn_milho',    name:'GNews · Milho',      sector:'agro', color:'#4A9B4A', url:GN('milho safra brasil'),                       enabled:true},
+  {id:'gn_boi',      name:'GNews · Boi Gordo',  sector:'agro', color:'#8B4513', url:GN('boi gordo pecuaria brasil'),                enabled:true},
+  {id:'gn_cafe',     name:'GNews · Café',       sector:'agro', color:'#6B3A2D', url:GN('café arábica brasil exportação'),           enabled:true},
+  {id:'gn_cana',     name:'GNews · Cana/Etanol',sector:'agro', color:'#2D8A2D', url:GN('cana açúcar etanol brasil usina'),          enabled:true},
+  {id:'gn_agro',     name:'GNews · Agronegócio',sector:'agro', color:'#009933', url:GN('agronegócio brasil site:canalrural.com.br OR site:globorural.globo.com OR site:noticiasagricolas.com.br'), enabled:true},
+  {id:'gn_conab',    name:'GNews · CONAB/MAPA', sector:'agro', color:'#1A3A6B', url:GN('CONAB safra produção site:conab.gov.br OR site:gov.br/agricultura'), enabled:true},
+  {id:'gn_embrapa',  name:'GNews · Embrapa',    sector:'agro', color:'#2D6A2D', url:GN('embrapa pesquisa agro site:embrapa.br'),    enabled:true},
+  {id:'gn_grãos',    name:'GNews · Grãos CBOT', sector:'agro', color:'#C8922A', url:GN('grãos commodities CBOT chicago brasil'),    enabled:true},
+  // ── AUTOMOTIVO — feeds diretos ──
+  {id:'motor1br',    name:'Motor1 Brasil',      sector:'auto', color:'#1A3A6B', url:'https://br.motor1.com/rss/news/all/',          enabled:true},
+  {id:'carblog',     name:'Car Blog BR',        sector:'auto', color:'#2E5FAA', url:'https://www.car.blog.br/feed/',                enabled:true},
+  {id:'flatout',     name:'Flatout',            sector:'auto', color:'#C0392B', url:'https://flatout.com.br/feed/',                 enabled:true},
+  {id:'carplace',    name:'Carplace',           sector:'auto', color:'#2E5FAA', url:'https://carplace.com.br/feed/',                enabled:true},
+  {id:'motorshow',   name:'Motor Show',         sector:'auto', color:'#C0392B', url:'https://www.motorshow.com.br/feed/',           enabled:true},
+  // ── AUTOMOTIVO — Google News ──
+  {id:'gn_lancam',   name:'GNews · Lançamentos',sector:'auto', color:'#2E5FAA', url:GN('lançamento carro brasil 2025'),             enabled:true},
+  {id:'gn_eletrico', name:'GNews · Elétricos',  sector:'auto', color:'#27AE60', url:GN('carro elétrico híbrido brasil'),           enabled:true},
+  {id:'gn_truck',    name:'GNews · Caminhões',  sector:'auto', color:'#8B4513', url:GN('caminhão frete logística brasil ANFAVEA'), enabled:true},
+  {id:'gn_autoind',  name:'GNews · Indústria',  sector:'auto', color:'#C8922A', url:GN('indústria automotiva brasil montadora site:valor.globo.com OR site:autoesporte.globo.com'), enabled:true},
+  {id:'gn_autosp',   name:'GNews · Autoesporte',sector:'auto', color:'#1A3A6B', url:GN('autoesporte carros site:autoesporte.globo.com'), enabled:true},
+];
+
+// ── KEYWORDS POR SEGMENTO ──
+const SUB_KW = {
+  graos:       ['soja','milho','trigo','arroz','feijão','sorgo','safra','colheita','plantio','grão','cbot','chicago','bushel','cooperativa'],
+  pecuaria:    ['boi','bovino','pecuária','carne','frango','suíno','aves','arroba','nelore','bezerro','abate','frigorifico','frigorífico','proteína animal','rebanho'],
+  'cafe-cana': ['café','cana','açúcar','etanol','cafeicultor','arabica','arábica','robusta','safra de café','usina','sucroalcooleiro','biocombustível'],
+  'mercado-agro':['commodities','exportação agro','balança comercial','cepea','esalq','conab','embrapa','mapa','agro','agronegócio','mercado','cotação','preço','real','dólar','câmbio','china','soja'],
+  passeio:     ['carro','sedan','suv','hatch','picape','elétrico','híbrido','lançamento','montadora','volkswagen','chevrolet','fiat','hyundai','toyota','honda','renault','jeep','nissan','bmw','mercedes','ford'],
+  caminhoes:   ['caminhão','caminhoes','truck','frete','logística','transportadora','scania','volvo trucks','mercedes-benz trucks','man','iveco','ford cargo','daf','frota'],
+  'mercado-auto':['emplacamento','licenciamento','vendas de veículos','anfavea','fenabrave','mercado automotivo','indústria automotiva','produção de veículos','exportação de veículos','faturamento','concessionária','tabela fipe'],
+};
+
+// ── ESTADO ──
+let allItems = [], activeCat = 'all', activeSub = null, activeSrc = null;
+
+// ── INDICADORES — câmbio em tempo real ──────────────────────────────────
+async function renderIndicators() {
+  // Valores de referência agro (estáticos, exibidos imediatamente)
+  const agroDefaults = {
+    'ind-soja':  { val: '~1.020', cls: 'ind-neu' },
+    'ind-milho': { val: '~490',   cls: 'ind-neu' },
+    'ind-boi':   { val: '~340',   cls: 'ind-up'  },
+    'ind-cafe':  { val: '~390',   cls: 'ind-up'  },
+    'ind-diesel':{ val: '~6,60',  cls: 'ind-neu' },
+  };
+  Object.entries(agroDefaults).forEach(([id, o]) => {
+    const el = document.getElementById(id);
+    if (el) { el.textContent = o.val; el.className = 'ind-val ' + o.cls; }
+  });
+
+  // Exibe "buscando…" nos campos de câmbio enquanto carrega
+  ['ind-dolar','ind-euro'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) { el.textContent = '…'; el.className = 'ind-val ind-neu'; }
+  });
+
+  // ── APIs de câmbio (sem necessidade de chave) ──
+  // Ordem: tenta direto, depois via proxy CORS
+  const RATE_APIS = [
+    'https://open.er-api.com/v6/latest/USD',
+    'https://api.exchangerate-api.com/v4/latest/USD',
+    'https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json',
+  ];
+
+  let usdBrl = null, eurBrl = null, fonte = '';
+
+  // Tenta direto
+  for (const apiUrl of RATE_APIS) {
+    try {
+      const res = await fetch(apiUrl, { signal: AbortSignal.timeout(7000) });
+      if (!res.ok) continue;
+      const data = await res.json();
+
+      // open.er-api / exchangerate-api
+      if (data.rates && data.rates.BRL) {
+        usdBrl = data.rates.BRL;
+        eurBrl = data.rates.EUR ? data.rates.BRL / data.rates.EUR : null;
+        fonte = 'open.er-api.com';
+        break;
+      }
+      // fawazahmed0 currency-api
+      if (data.usd && data.usd.brl) {
+        usdBrl = data.usd.brl;
+        eurBrl = data.usd.eur ? data.usd.brl / data.usd.eur : null;
+        fonte = 'currency-api';
+        break;
+      }
+    } catch(e) { /* tenta próxima */ }
+  }
+
+  // Fallback via allorigins proxy (CORS bypass)
+  if (!usdBrl) {
+    try {
+      const proxied = 'https://api.allorigins.win/raw?url=' + encodeURIComponent('https://open.er-api.com/v6/latest/USD');
+      const res = await fetch(proxied, { signal: AbortSignal.timeout(9000) });
+      const data = await res.json();
+      if (data.rates && data.rates.BRL) {
+        usdBrl = data.rates.BRL;
+        eurBrl = data.rates.EUR ? data.rates.BRL / data.rates.EUR : null;
+        fonte = 'proxy/er-api';
+      }
+    } catch(e) {}
+  }
+
+  // Segundo fallback: awesomeapi (API brasileira de câmbio)
+  if (!usdBrl) {
+    try {
+      const res = await fetch('https://economia.awesomeapi.com.br/json/last/USD-BRL,EUR-BRL', {
+        signal: AbortSignal.timeout(7000)
+      });
+      const data = await res.json();
+      if (data.USDBRL && data.USDBRL.bid) {
+        usdBrl = parseFloat(data.USDBRL.bid);
+        fonte = 'awesomeapi';
+      }
+      if (data.EURBRL && data.EURBRL.bid) {
+        eurBrl = parseFloat(data.EURBRL.bid);
+      }
+    } catch(e) {}
+  }
+
+  const agora = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+
+  // ── Atualiza USD/BRL ──
+  const dolarEl = document.getElementById('ind-dolar');
+  const subDolar = document.getElementById('sub-dolar');
+  const dolarBadge = document.getElementById('dolar-live-badge');
+  if (dolarEl) {
+    if (usdBrl) {
+      dolarEl.textContent = 'R$ ' + usdBrl.toFixed(2).replace('.', ',');
+      dolarEl.className = 'ind-val ind-neu';
+      dolarEl.title = 'Fonte: ' + fonte + ' — ' + agora;
+      if (subDolar) subDolar.textContent = 'câmbio · ' + agora;
+      if (dolarBadge) {
+        dolarBadge.innerHTML = '<span class="ind-live-badge">LIVE</span>';
+      }
+    } else {
+      dolarEl.textContent = 'N/D';
+      dolarEl.className = 'ind-val ind-dn';
+      if (subDolar) subDolar.textContent = 'indisponível';
+    }
+  }
+
+  // ── Atualiza EUR/BRL ──
+  const euroEl = document.getElementById('ind-euro');
+  const subEuro = document.getElementById('sub-euro');
+  const euroBadge = document.getElementById('euro-live-badge');
+  if (euroEl) {
+    if (eurBrl) {
+      euroEl.textContent = 'R$ ' + eurBrl.toFixed(2).replace('.', ',');
+      euroEl.className = 'ind-val ind-neu';
+      euroEl.title = 'Fonte: ' + fonte + ' — ' + agora;
+      if (subEuro) subEuro.textContent = 'câmbio · ' + agora;
+      if (euroBadge) {
+        euroBadge.innerHTML = '<span class="ind-live-badge">LIVE</span>';
+      }
+    } else {
+      euroEl.textContent = 'N/D';
+      euroEl.className = 'ind-val ind-dn';
+      if (subEuro) subEuro.textContent = 'indisponível';
+    }
+  }
+
+  // Atualiza painel lateral
+  const statCambio = document.getElementById('stat-cambio');
+  if (statCambio) {
+    statCambio.textContent = usdBrl ? agora : 'erro';
+  }
+}
+
+// Recarrega câmbio a cada 10 minutos automaticamente
+setInterval(renderIndicators, 10 * 60 * 1000);
+
+// ── CLOCK ──
+function clock() {
+  const n = new Date();
+  const pad = x => String(x).padStart(2,'0');
+  document.getElementById('liveclock').textContent =
+    pad(n.getHours()) + ':' + pad(n.getMinutes()) + ':' + pad(n.getSeconds());
+}
+setInterval(clock, 1000); clock();
+
+// ── HELPERS ──
+function notice(msg, err) {
+  const el = document.getElementById('notice');
+  el.textContent = msg;
+  el.style.display = 'block';
+  el.style.borderColor = err ? '#C0392B' : '#C8922A';
+  clearTimeout(notice._t);
+  notice._t = setTimeout(() => { el.style.display = 'none'; }, 3000);
+}
+
+function timeAgo(date) {
+  if (!date) return '';
+  const diff = Date.now() - date.getTime();
+  const m = Math.floor(diff / 60000);
+  if (m < 1) return 'agora';
+  if (m < 60) return m + 'min';
+  const h = Math.floor(m / 60);
+  if (h < 24) return h + 'h';
+  return Math.floor(h / 24) + 'd';
+}
+
+function classifySub(text) {
+  const t = text.toLowerCase();
+  for (const [sub, kws] of Object.entries(SUB_KW)) {
+    if (kws.some(k => t.includes(k))) return sub;
+  }
+  return null;
+}
+
+function classifySector(text, srcSector) {
+  const t = text.toLowerCase();
+  const agroKws = ['soja','milho','trigo','boi','bovino','carne','frango','suíno','café','cana','açúcar','agro','safra','pecuária','fazenda','lavoura','colheita','embrapa','conab','mapa','rural','cotação','commodities','grão','etanol','biocombustível'];
+  const autoKws = ['carro','veículo','montadora','motor','caminhão','truck','elétrico','híbrido','volkswagen','chevrolet','fiat','hyundai','toyota','honda','renault','anfavea','emplacamento','licenciamento','concessionária'];
+  const aScore = agroKws.filter(k => t.includes(k)).length;
+  const vScore = autoKws.filter(k => t.includes(k)).length;
+  if (aScore > vScore) return 'agro';
+  if (vScore > aScore) return 'auto';
+  return srcSector;
+}
+
+// ── PARSE RSS ──
+function parseRSS(xml, src) {
+  const items = [];
+  xml = xml.trim().replace(/^\uFEFF/, '');
+
+  try {
+    const parser = new DOMParser();
+    let doc = parser.parseFromString(xml, 'text/xml');
+    const parseErr = doc.querySelector('parsererror');
+    if (parseErr) doc = parser.parseFromString(xml, 'text/html');
+
+    let nodes = Array.from(doc.getElementsByTagName('item'));
+    if (!nodes.length) nodes = Array.from(doc.getElementsByTagName('entry'));
+
+    nodes.forEach(node => {
+      const item = extractItem(node, src);
+      if (item) items.push(item);
+    });
+    if (items.length) return items;
+  } catch(e) {}
+
+  const itemBlocks = xml.match(/<item[\s>][\s\S]*?<\/item>/gi) ||
+                     xml.match(/<entry[\s>][\s\S]*?<\/entry>/gi) || [];
+  itemBlocks.forEach(block => {
+    const title = extractTag(block, 'title');
+    const link  = extractTag(block, 'link') || extractAttr(block, 'link', 'href');
+    const desc  = extractTag(block, 'description') || extractTag(block, 'summary') || extractTag(block, 'content');
+    const date  = extractTag(block, 'pubDate') || extractTag(block, 'published') || extractTag(block, 'updated');
+    if (!title || title.length < 4) return;
+    const fullText = (title + ' ' + (desc||'')).toLowerCase();
+    items.push({
+      title: cleanText(title),
+      desc: cleanText(desc||'').slice(0,220),
+      link: (link||'').trim(),
+      sector: classifySector(fullText, src.sector),
+      sub: classifySub(fullText),
+      src: src.name, srcId: src.id, srcColor: src.color,
+      date: date ? new Date(date) : null
+    });
+  });
+  return items;
+}
+
+function extractItem(node, src) {
+  let title = '';
+  const titleEl = node.getElementsByTagName('title')[0];
+  if (titleEl) title = titleEl.textContent || titleEl.innerHTML || '';
+  title = cleanText(title);
+  if (!title || title.length < 4) return null;
+
+  let link = '';
+  const linkEls = node.getElementsByTagName('link');
+  for (let el of linkEls) {
+    const href = el.getAttribute('href');
+    const txt = el.textContent?.trim();
+    if (href && href.startsWith('http')) { link = href; break; }
+    if (txt && txt.startsWith('http')) { link = txt; break; }
+  }
+  if (!link) {
+    const guid = node.getElementsByTagName('guid')[0];
+    if (guid?.textContent?.startsWith('http')) link = guid.textContent.trim();
+  }
+
+  let desc = '';
+  const descTags = ['description','summary','content:encoded','content','subtitle'];
+  for (const tag of descTags) {
+    const parts = tag.split(':');
+    const el = parts.length > 1
+      ? (node.getElementsByTagNameNS('*', parts[1])[0] || node.getElementsByTagName(tag)[0])
+      : node.getElementsByTagName(tag)[0];
+    if (el && el.textContent?.trim()) { desc = el.textContent; break; }
+  }
+
+  let dateStr = '';
+  const dateTags = ['pubDate','published','updated','dc:date'];
+  for (const tag of dateTags) {
+    const el = node.getElementsByTagName(tag)[0];
+    if (el?.textContent) { dateStr = el.textContent.trim(); break; }
+  }
+
+  const fullText = (title + ' ' + desc).toLowerCase();
+  return {
+    title,
+    desc: cleanText(desc).slice(0, 220),
+    link,
+    sector: classifySector(fullText, src.sector),
+    sub: classifySub(fullText),
+    src: src.name, srcId: src.id, srcColor: src.color,
+    date: dateStr ? new Date(dateStr) : null
+  };
+}
+
+function cleanText(s) {
+  if (!s) return '';
+  return s.replace(/<!\[CDATA\[|\]\]>/g,'').replace(/<[^>]+>/g,'').replace(/&amp;/g,'&')
+    .replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#\d+;/g,'').trim();
+}
+function extractTag(xml, tag) {
+  const m = xml.match(new RegExp('<' + tag + '[^>]*>([\\s\\S]*?)<\\/' + tag + '>', 'i'));
+  if (!m) return '';
+  return m[1].replace(/<!\[CDATA\[|\]\]>/g,'').replace(/<[^>]+>/g,'').trim();
+}
+function extractAttr(xml, tag, attr) {
+  const m = xml.match(new RegExp('<' + tag + '[^>]*' + attr + '=["\']([^"\']+)["\']', 'i'));
+  return m ? m[1] : '';
+}
+
+// ── RENDER SOURCE STATUS ──
+function renderSrcStatus(sources, status, counts) {
+  ['agro','auto'].forEach(sec => {
+    const el = document.getElementById('src-' + sec);
+    if (!el) return;
+    el.innerHTML = sources.filter(s => s.sector === sec).map(s => {
+      const st = status[s.id] || 'loading';
+      const cnt = counts[s.id] || 0;
+      const isActive = activeSrc === s.id;
+      return `<div class="src-row${isActive ? ' src-active' : ''}" onclick="setSrc('${s.id}')">
+        <div class="src-dot ${st === 'ok' ? 'src-ok' : st === 'err' ? 'src-err' : 'src-loading'}"></div>
+        <span class="src-name">${s.name}</span>
+        <span class="src-cnt">${st === 'loading' ? '…' : cnt > 0 ? cnt : st === 'err' ? '✕' : '0'}</span>
+      </div>`;
+    }).join('');
+  });
+}
+
+// ── LOAD ALL ──
+async function loadAll() {
+  allItems = [];
+  const active = SOURCES.filter(s => s.enabled);
+  const status = {};
+  const counts = {};
+  active.forEach(s => { status[s.id] = 'loading'; counts[s.id] = 0; });
+  renderSrcStatus(active, status, counts);
+  renderSkels();
+
+  await Promise.all(active.map(async src => {
+    try {
+      const txt = await pFetch(src.url);
+      const items = parseRSS(txt, src);
+      allItems.push(...items);
+      counts[src.id] = items.length;
+      status[src.id] = 'ok';
+    } catch(e) {
+      status[src.id] = 'err';
+      counts[src.id] = 0;
+    }
+    renderSrcStatus(active, status, counts);
+  }));
+
+  allItems.sort((a, b) => {
+    if (a.date && b.date) return b.date - a.date;
+    if (a.date) return -1;
+    if (b.date) return 1;
+    return 0;
+  });
+
+  updateStats();
+  updateCounts();
+  applyFilters();
+  updateTicker();
+  document.getElementById('stat-time').textContent = new Date().toLocaleTimeString('pt-BR', {hour:'2-digit',minute:'2-digit'});
+  notice('✓ ' + allItems.length + ' notícias carregadas');
+}
+
+function renderSkels() {
+  const feed = document.getElementById('feed');
+  feed.innerHTML = Array(12).fill(0).map(() =>
+    `<div class="skel">
+      <div class="skel-line" style="width:40%;height:8px"></div>
+      <div class="skel-line" style="width:100%;height:14px;margin-top:10px"></div>
+      <div class="skel-line" style="width:90%;height:14px"></div>
+      <div class="skel-line" style="width:60%;height:9px;margin-top:8px"></div>
+    </div>`
+  ).join('');
+}
+
+function updateStats() {
+  document.getElementById('stat-total').textContent = allItems.length;
+  document.getElementById('stat-agro').textContent  = allItems.filter(i => i.sector === 'agro').length;
+  document.getElementById('stat-auto').textContent  = allItems.filter(i => i.sector === 'auto').length;
+}
+
+function updateCounts() {
+  document.getElementById('cnt-all').textContent  = allItems.length;
+  document.getElementById('cnt-agro').textContent = allItems.filter(i => i.sector === 'agro').length;
+  document.getElementById('cnt-auto').textContent = allItems.filter(i => i.sector === 'auto').length;
+  Object.keys(SUB_KW).forEach(sub => {
+    const el = document.getElementById('cnt-' + sub);
+    if (el) el.textContent = allItems.filter(i => i.sub === sub).length;
+  });
+}
+
+function updateTicker() {
+  const top = allItems.slice(0, 20).map(i => i.title).join('  ·  ');
+  document.getElementById('ticker-inner').textContent = top || 'Sem notícias';
+}
+
+// ── FILTROS ──
+function setSrc(id) {
+  activeSrc = activeSrc === id ? null : id;
+  if (activeSrc) { activeCat = 'all'; activeSub = null; }
+  // re-render src rows to reflect active state
+  const active = SOURCES.filter(s => s.enabled);
+  const status = {};
+  const counts = {};
+  active.forEach(s => {
+    const rows = document.querySelectorAll('.src-row');
+    // rebuild inline without losing current status dots
+  });
+  document.querySelectorAll('.src-row').forEach(row => {
+    const nameEl = row.querySelector('.src-name');
+    if (!nameEl) return;
+    const src = SOURCES.find(s => s.name === nameEl.textContent);
+    if (!src) return;
+    row.classList.toggle('src-active', src.id === activeSrc);
+    nameEl.style.fontWeight = src.id === activeSrc ? '600' : '';
+  });
+  // clear sidebar category highlights
+  if (activeSrc) {
+    document.querySelectorAll('[data-cat]').forEach(b => b.classList.remove('on'));
+    document.querySelectorAll('[data-sub]').forEach(b => b.classList.remove('on'));
+    ['btn-all','btn-agro','btn-auto'].forEach(id => {
+      const b = document.getElementById(id);
+      if (b) b.className = 'tbtn';
+    });
+    document.getElementById('btn-all').className = 'tbtn';
+  }
+  applyFilters();
+}
+
+function setCat(cat) {
+  activeCat = cat; activeSub = null; activeSrc = null;
+  document.querySelectorAll('.src-row').forEach(r => r.classList.remove('src-active'));
+  document.querySelectorAll('[data-cat]').forEach(b => b.classList.remove('on'));
+  document.querySelectorAll('[data-sub]').forEach(b => b.classList.remove('on'));
+  const el = document.querySelector('[data-cat="' + cat + '"]');
+  if (el) { el.classList.add('on'); }
+
+  const btnAll  = document.getElementById('btn-all');
+  const btnAgro = document.getElementById('btn-agro');
+  const btnAuto = document.getElementById('btn-auto');
+  btnAll.className  = 'tbtn' + (cat === 'all'  ? ' on-acc'  : '');
+  btnAgro.className = 'tbtn' + (cat === 'agro' ? ' on-agro' : '');
+  btnAuto.className = 'tbtn' + (cat === 'auto' ? ' on-auto' : '');
+  applyFilters();
+}
+
+function setSub(sub) {
+  activeSub = activeSub === sub ? null : sub;
+  activeSrc = null;
+  document.querySelectorAll('.src-row').forEach(r => r.classList.remove('src-active'));
+  document.querySelectorAll('[data-sub]').forEach(b => b.classList.remove('on'));
+  if (activeSub) {
+    const el = document.querySelector('[data-sub="' + sub + '"]');
+    if (el) el.classList.add('on');
+    activeCat = sub.startsWith('mercado-agro') || ['graos','pecuaria','cafe-cana','mercado-agro'].includes(sub) ? 'agro' : 'auto';
+  }
+  applyFilters();
+}
+
+function applyFilters() {
+  const q = (document.getElementById('search')?.value || '').toLowerCase();
+  let items = allItems;
+
+  if (activeSrc) {
+    items = items.filter(i => i.srcId === activeSrc);
+  } else if (activeSub) {
+    items = items.filter(i => i.sub === activeSub);
+  } else if (activeCat !== 'all') {
+    items = items.filter(i => i.sector === activeCat);
+  }
+
+  if (q) items = items.filter(i => (i.title + ' ' + i.desc).toLowerCase().includes(q));
+
+  document.getElementById('icount').textContent = items.length + ' itens';
+  renderCards(items);
+}
+
+function renderCards(items) {
+  const feed = document.getElementById('feed');
+  if (!items.length) {
+    feed.innerHTML = '<div class="empty"><div class="empty-ico">◈</div><div class="empty-txt">Nenhuma notícia encontrada</div></div>';
+    return;
+  }
+  feed.innerHTML = items.slice(0, 200).map(item => {
+    const sec = item.sector;
+    const subLabel = item.sub ? SUB_LABELS[item.sub] || '' : '';
+    const link = (item.link || '').replace(/"/g, '&quot;');
+    return `<div class="card ${sec}" data-link="${link}" style="cursor:${link ? 'pointer' : 'default'}">
+      <div class="card-meta">
+        <span class="tag ${sec === 'agro' ? 'tag-agro' : sec === 'auto' ? 'tag-auto' : 'tag-misto'}">${sec === 'agro' ? 'AGRO' : 'AUTO'}</span>
+        ${subLabel ? `<span class="tag-sub">${subLabel}</span>` : ''}
+        <span class="card-src" style="color:${item.srcColor}">${item.src}</span>
+      </div>
+      <div class="card-title">${item.title}</div>
+      ${item.desc ? `<div class="card-desc">${item.desc}</div>` : ''}
+      <div class="card-time">${item.date ? timeAgo(item.date) : ''}${link ? ' ↗' : ''}</div>
+    </div>`;
+  }).join('');
+
+  feed.onclick = e => {
+    const card = e.target.closest('[data-link]');
+    if (!card || !card.dataset.link) return;
+    card.style.opacity = '0.7';
+    setTimeout(() => card.style.opacity = '1', 300);
+    window.open(card.dataset.link, '_blank', 'noopener');
+  };
+}
+
+const SUB_LABELS = {
+  graos: 'Grãos', pecuaria: 'Pecuária', 'cafe-cana': 'Café / Cana',
+  'mercado-agro': 'Mercado', passeio: 'Passeio', caminhoes: 'Caminhões', 'mercado-auto': 'Mercado'
+};
+
+// ── SETTINGS ──
+function openSettings() {
+  const overlay = document.getElementById('settings-overlay');
+  ['agro','auto'].forEach(sec => {
+    const el = document.getElementById('settings-' + sec);
+    el.innerHTML = SOURCES.filter(s => s.sector === sec).map(s => {
+      const domain = (() => { try { return new URL(s.url).hostname.replace('www.',''); } catch { return ''; } })();
+      return `<div class="settings-row" data-sector="${sec}">
+        <div class="settings-dot" style="background:${s.color}"></div>
+        <span class="settings-name">${s.name}</span>
+        <span class="settings-url">${domain}</span>
+        <label class="toggle">
+          <input type="checkbox" data-id="${s.id}" ${s.enabled ? 'checked' : ''}>
+          <span class="toggle-slider"></span>
+        </label>
+      </div>`;
+    }).join('');
+  });
+  overlay.classList.add('open');
+}
+
+function closeSettings() {
+  document.getElementById('settings-overlay').classList.remove('open');
+}
+
+function settingsSelectAll(state) {
+  document.querySelectorAll('#settings-modal input[type=checkbox]')
+    .forEach(cb => cb.checked = state);
+}
+
+function applySettings() {
+  document.querySelectorAll('#settings-modal input[type=checkbox]').forEach(cb => {
+    const src = SOURCES.find(s => s.id === cb.dataset.id);
+    if (src) src.enabled = cb.checked;
+  });
+  closeSettings();
+  loadAll();
+}
+
+// ── INIT ──
+renderIndicators();
+loadAll();
+</script>
+</body>
+</html>
